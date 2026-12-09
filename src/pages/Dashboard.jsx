@@ -54,17 +54,26 @@ export default function Dashboard() {
     if (!user) return
     setLoading(true)
     try {
-      const [totalRec, totalExp, monthlyRec, monthlyExp, catTotals, goal] = await Promise.all([
-        moneyService.getTotalReceived(user.id),
-        expenseService.getTotalExpenses(user.id),
-        moneyService.getMonthlyTotal(user.id),
-        expenseService.getMonthlyTotal(user.id),
-        expenseService.getCategoryTotals(user.id),
+      const sinceDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+
+      const [moneySummary, expenseSummary, goal, expAct, monAct, expcAct] = await Promise.all([
+        moneyService.getSummary(user.id),
+        expenseService.getSummary(user.id),
         goalService.getActive(user.id),
+        supabase.from('expenses').select('id,amount,category,date,note').eq('user_id', user.id).gte('date', sinceDate).order('date', { ascending: false }).limit(5),
+        supabase.from('money_received').select('id,amount,source,date,note').eq('user_id', user.id).gte('date', sinceDate).order('date', { ascending: false }).limit(5),
+        supabase.from('experiences').select('id,title,category,date').eq('user_id', user.id).gte('date', sinceDate).order('date', { ascending: false }).limit(5),
       ])
-      setStats({ totalReceived: totalRec, totalExpenses: totalExp, monthlyReceived: monthlyRec, monthlyExpenses: monthlyExp })
+
+      setStats({
+        totalReceived: moneySummary.total,
+        totalExpenses: expenseSummary.total,
+        monthlyReceived: moneySummary.monthly,
+        monthlyExpenses: expenseSummary.monthly,
+      })
       setActiveGoal(goal)
 
+      const catTotals = expenseSummary.categoryTotals
       const total = Object.values(catTotals).reduce((s, v) => s + v, 0)
       const data = Object.entries(catTotals)
         .map(([name, value]) => ({
@@ -76,32 +85,19 @@ export default function Dashboard() {
         .sort((a, b) => b.value - a.value)
       setChartData(data)
 
-      await fetchActivity()
+      const items = [
+        ...(expAct.data || []).map(e => ({ ...e, type: 'expense', sortDate: e.date })),
+        ...(monAct.data || []).map(m => ({ ...m, type: 'money', sortDate: m.date })),
+        ...(expcAct.data || []).map(x => ({ ...x, type: 'experience', sortDate: x.date })),
+      ]
+      items.sort((a, b) => new Date(b.sortDate) - new Date(a.sortDate))
+      setActivity(items.slice(0, 8))
     } catch (err) {
       console.error('Dashboard load error:', err)
     } finally {
       setLoading(false)
     }
   }, [user])
-
-  async function fetchActivity() {
-    const now = new Date()
-    const since = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString()
-
-    const [expenses, money, experiences] = await Promise.all([
-      supabase.from('expenses').select('id,amount,category,date,note').eq('user_id', user.id).gte('date', since.split('T')[0]).order('date', { ascending: false }).limit(5),
-      supabase.from('money_received').select('id,amount,source,date,note').eq('user_id', user.id).gte('date', since.split('T')[0]).order('date', { ascending: false }).limit(5),
-      supabase.from('experiences').select('id,title,category,date').eq('user_id', user.id).gte('date', since.split('T')[0]).order('date', { ascending: false }).limit(5),
-    ])
-
-    const items = [
-      ...(expenses.data || []).map(e => ({ ...e, type: 'expense', sortDate: e.date })),
-      ...(money.data || []).map(m => ({ ...m, type: 'money', sortDate: m.date })),
-      ...(experiences.data || []).map(x => ({ ...x, type: 'experience', sortDate: x.date })),
-    ]
-    items.sort((a, b) => new Date(b.sortDate) - new Date(a.sortDate))
-    setActivity(items.slice(0, 8))
-  }
 
   useEffect(() => { fetchDashboard() }, [fetchDashboard])
 

@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useAuth } from '../hooks/useAuth'
-import { expenseService } from '../services/expenseService'
+import { expenseService, computeExpenseSummary } from '../services/expenseService'
 import { formatCurrency, formatDate, todayISO, EXPENSE_CATEGORIES, CATEGORY_COLORS } from '../utils/helpers'
 import { Plus, Edit2, Trash2, X, Search } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -114,26 +114,35 @@ export default function Expenses() {
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [totals, setTotals] = useState({ total: 0, monthly: 0, today: 0 })
   const [filters, setFilters] = useState({ category: 'All', month: '' })
+  const hasSummaryRef = useRef(false)
 
-  const now = new Date()
-  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-
-  const load = useCallback(async () => {
+  const load = useCallback(async (forceSummary = false) => {
     if (!user) return
     setLoading(true)
     try {
       const activeFilters = {}
       if (filters.category !== 'All') activeFilters.category = filters.category
       if (filters.month) activeFilters.month = filters.month
+      const isUnfiltered = !activeFilters.category && !activeFilters.month
 
-      const [data, total, monthly, today] = await Promise.all([
-        expenseService.getAll(user.id, activeFilters),
-        expenseService.getTotalExpenses(user.id),
-        expenseService.getMonthlyTotal(user.id),
-        expenseService.getTodayTotal(user.id),
-      ])
-      setRecords(data)
-      setTotals({ total, monthly, today })
+      if (isUnfiltered) {
+        const data = await expenseService.getAll(user.id, activeFilters)
+        setRecords(data)
+        const summary = computeExpenseSummary(data)
+        setTotals({ total: summary.total, monthly: summary.monthly, today: summary.today })
+        hasSummaryRef.current = true
+      } else if (forceSummary || !hasSummaryRef.current) {
+        const [data, summary] = await Promise.all([
+          expenseService.getAll(user.id, activeFilters),
+          expenseService.getSummary(user.id),
+        ])
+        setRecords(data)
+        setTotals({ total: summary.total, monthly: summary.monthly, today: summary.today })
+        hasSummaryRef.current = true
+      } else {
+        const data = await expenseService.getAll(user.id, activeFilters)
+        setRecords(data)
+      }
     } catch (err) {
       toast.error('Failed to load expenses')
     } finally {
@@ -148,7 +157,7 @@ export default function Expenses() {
       await expenseService.delete(deleteTarget)
       toast.success('Expense deleted')
       setDeleteTarget(null)
-      load()
+      load(true)
     } catch {
       toast.error('Failed to delete')
     }
@@ -259,7 +268,7 @@ export default function Expenses() {
         <ExpenseModal
           initial={modal === 'add' ? null : modal}
           onClose={() => setModal(null)}
-          onSave={() => { setModal(null); load() }}
+          onSave={() => { setModal(null); load(true) }}
           userId={user.id}
         />
       )}

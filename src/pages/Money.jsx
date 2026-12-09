@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../hooks/useAuth'
-import { moneyService } from '../services/moneyService'
+import { moneyService, computeMoneySummary } from '../services/moneyService'
 import { formatCurrency, formatDate, todayISO, MONEY_SOURCES } from '../utils/helpers'
 import { Plus, Edit2, Trash2, X, Wallet } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -115,13 +115,9 @@ export default function Money() {
     if (!user) return
     setLoading(true)
     try {
-      const [data, total, monthly] = await Promise.all([
-        moneyService.getAll(user.id),
-        moneyService.getTotalReceived(user.id),
-        moneyService.getMonthlyTotal(user.id),
-      ])
+      const data = await moneyService.getAll(user.id)
       setRecords(data)
-      setTotals({ total, monthly })
+      setTotals(computeMoneySummary(data))
     } catch (err) {
       toast.error('Failed to load records')
     } finally {

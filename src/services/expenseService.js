@@ -1,4 +1,33 @@
 import { supabase } from '../lib/supabase'
+import { todayISO } from '../utils/helpers'
+
+/** Compute total, monthly, today, and per-category totals from expense rows. */
+export function computeExpenseSummary(rows = []) {
+  const now = new Date()
+  const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+  const today = todayISO()
+
+  let total = 0
+  let monthly = 0
+  let todayTotal = 0
+  const categoryTotals = {}
+
+  for (const r of rows) {
+    const amt = parseFloat(r.amount || 0)
+    total += amt
+    if (r.date && r.date.startsWith(currentYM)) {
+      monthly += amt
+      if (r.category) {
+        categoryTotals[r.category] = (categoryTotals[r.category] || 0) + amt
+      }
+    }
+    if (r.date === today) {
+      todayTotal += amt
+    }
+  }
+
+  return { total, monthly, today: todayTotal, categoryTotals }
+}
 
 export const expenseService = {
   async getAll(userId, filters = {}) {
@@ -76,6 +105,15 @@ export const expenseService = {
       totals[r.category] = (totals[r.category] || 0) + parseFloat(r.amount || 0)
     })
     return totals
+  },
+
+  async getSummary(userId) {
+    const { data, error } = await supabase
+      .from('expenses')
+      .select('amount, category, date')
+      .eq('user_id', userId)
+    if (error) throw error
+    return computeExpenseSummary(data)
   },
 
   async add(record) {

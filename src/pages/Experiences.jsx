@@ -117,14 +117,20 @@ export default function Experiences() {
   const [modal, setModal] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [search, setSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
   const [catFilter, setCatFilter] = useState('All')
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedSearch(search.trim()), 300)
+    return () => clearTimeout(id)
+  }, [search])
 
   const load = useCallback(async () => {
     if (!user) return
     setLoading(true)
     try {
       const data = await experienceService.getAll(user.id, {
-        search: search || undefined,
+        search: debouncedSearch || undefined,
         category: catFilter !== 'All' ? catFilter : undefined,
       })
       setRecords(data)
@@ -133,7 +139,7 @@ export default function Experiences() {
     } finally {
       setLoading(false)
     }
-  }, [user, search, catFilter])
+  }, [user, debouncedSearch, catFilter])
 
   useEffect(() => { load() }, [load])
 

@@ -90,17 +90,17 @@ export default function Reports() {
   const [biggestExpense, setBiggestExpense] = useState(null)
   const [last6Data, setLast6Data] = useState([])
 
-  const loadData = useCallback(async () => {
+  const loadMonthData = useCallback(async () => {
     if (!user) return
     setLoading(true)
     try {
       const { start, end } = monthRange(selectedMonth)
 
-      // Fetch expenses & money for selected month in parallel
+      // Fetch expenses & money for selected month in parallel (only required columns)
       const [expRes, moneyRes] = await Promise.all([
-        supabase.from('expenses').select('*')
+        supabase.from('expenses').select('id, amount, category, date, note')
           .eq('user_id', user.id).gte('date', start).lte('date', end).order('amount', { ascending: false }),
-        supabase.from('money_received').select('*')
+        supabase.from('money_received').select('amount')
           .eq('user_id', user.id).gte('date', start).lte('date', end),
       ])
 
@@ -130,11 +130,18 @@ export default function Reports() {
         }))
         .sort((a, b) => b.value - a.value)
       setCategoryData(catArr)
+    } catch (err) {
+      toast.error('Failed to load report')
+    } finally {
+      setLoading(false)
+    }
+  }, [user, selectedMonth])
 
-      // Last 6 months bar chart
+  const loadLast6Data = useCallback(async () => {
+    if (!user) return
+    try {
       const months6 = getLast6Months()
-      const earliest = months6[0]
-      const { start: s6 } = monthRange(earliest)
+      const { start: s6 } = monthRange(months6[0])
       const { end: e6 } = monthRange(months6[months6.length - 1])
 
       const [allExp, allMon] = await Promise.all([
@@ -160,14 +167,13 @@ export default function Reports() {
         Received: Math.round(monByMonth[ym]),
         Spent: Math.round(expByMonth[ym]),
       })))
-    } catch (err) {
-      toast.error('Failed to load report')
-    } finally {
-      setLoading(false)
+    } catch {
+      // Non-blocking fallback for 6-month chart
     }
-  }, [user, selectedMonth])
+  }, [user])
 
-  useEffect(() => { loadData() }, [loadData])
+  useEffect(() => { loadMonthData() }, [loadMonthData])
+  useEffect(() => { loadLast6Data() }, [loadLast6Data])
 
   const balance = totalReceived - totalSpent
   const isProfit = balance >= 0

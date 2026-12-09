@@ -97,7 +97,6 @@ export default function Settings() {
       const { error } = await supabase.auth.updateUser({ password: newPassword })
       if (error) throw error
       toast.success('Password updated!')
-      setOldPassword('')
       setNewPassword('')
     } catch (err) {
       toast.error(err.message || 'Failed to update password')
