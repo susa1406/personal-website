@@ -1,0 +1,35 @@
+name: Keep Supabase Active
+
+on:
+  schedule:
+    # Runs every 3 days at 09:00 UTC (well inside Supabase's 7-day inactivity pause window)
+    - cron: '0 9 */3 * *'
+  # Allows manual test runs from the GitHub Actions tab
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Missing SUPABASE_URL or SUPABASE_ANON_KEY repository secrets."
+            exit 1
+          fi
+
+          HTTP_CODE=$(curl -sS -o /tmp/response.txt -w "%{http_code}" \
+            "${SUPABASE_URL%/}/rest/v1/profiles?select=id&limit=1" \
+            -H "apikey: ${SUPABASE_ANON_KEY}")
+
+          echo "Supabase HTTP status: $HTTP_CODE"
+          cat /tmp/response.txt
+          echo ""
+
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            echo "Keep-alive ping failed with HTTP $HTTP_CODE"
+            exit 1
+          fi
