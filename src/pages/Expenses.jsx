@@ -158,6 +158,7 @@ export default function Expenses() {
       toast.success('Expense deleted')
       setDeleteTarget(null)
       load(true)
+      window.dispatchEvent(new Event('jarvis-data-updated'))
     } catch {
       toast.error('Failed to delete')
     }
@@ -268,7 +269,7 @@ export default function Expenses() {
         <ExpenseModal
           initial={modal === 'add' ? null : modal}
           onClose={() => setModal(null)}
-          onSave={() => { setModal(null); load(true) }}
+          onSave={() => { setModal(null); load(true); window.dispatchEvent(new Event('jarvis-data-updated')) }}
           userId={user.id}
         />
       )}

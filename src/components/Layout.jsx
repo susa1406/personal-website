@@ -6,6 +6,7 @@ import {
   Target, StickyNote, Settings, Menu, X, Zap, BarChart2
 } from 'lucide-react'
 import QuickAdd from './QuickAdd'
+import NotificationBell from './NotificationBell'
 
 const NAV_ITEMS = [
   { path: '/',           label: 'Dashboard',   icon: LayoutDashboard },
@@ -95,6 +96,9 @@ export default function Layout() {
       <main className="main-content" style={{ marginTop: 0 }}>
         <Outlet />
       </main>
+
+      {/* In-app Notification Bell */}
+      <NotificationBell />
 
       {/* Floating Quick Add button — visible on all pages */}
       <QuickAdd />

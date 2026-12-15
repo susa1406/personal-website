@@ -327,7 +327,10 @@ export default function QuickAdd() {
     setActive(key)
   }
 
-  function handleDone() { setActive(null) }
+  function handleDone() {
+    setActive(null)
+    window.dispatchEvent(new Event('jarvis-data-updated'))
+  }
 
   /* ── Dynamic menu position ── */
   // Decide: fan UP or DOWN based on button position

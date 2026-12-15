@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { useTheme } from '../hooks/useTheme'
 import { supabase } from '../lib/supabase'
+import { recordBackupTimestamp } from '../services/notificationService'
 import {
   User, Lock, LogOut, Download, Shield, Palette,
   HelpCircle, Mail, Bug, Lightbulb, ChevronDown, ChevronUp, RefreshCw
@@ -130,6 +131,8 @@ export default function Settings() {
       a.download = `jarvis-data-${new Date().toISOString().split('T')[0]}.json`
       a.click()
       URL.revokeObjectURL(url)
+      recordBackupTimestamp()
+      window.dispatchEvent(new Event('jarvis-data-updated'))
       toast.success('Data exported!')
     } catch {
       toast.error('Export failed')

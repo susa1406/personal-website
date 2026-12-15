@@ -170,6 +170,7 @@ export default function Goals() {
       toast.success('Goal deleted')
       setDeleteTarget(null)
       load()
+      window.dispatchEvent(new Event('jarvis-data-updated'))
     } catch {
       toast.error('Failed to delete')
     }
@@ -270,7 +271,7 @@ export default function Goals() {
         <GoalModal
           initial={modal === 'add' ? null : modal}
           onClose={() => setModal(null)}
-          onSave={() => { setModal(null); load() }}
+          onSave={() => { setModal(null); load(); window.dispatchEvent(new Event('jarvis-data-updated')) }}
           userId={user.id}
         />
       )}
