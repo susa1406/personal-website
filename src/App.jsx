@@ -23,20 +23,20 @@ function PageLoader() {
 }
 
 function ProtectedRoute({ children }) {
-  const { user, loading } = useAuth()
+  const { user, loading, recoveryMode } = useAuth()
   if (loading) return (
     <div className="flex-center" style={{ minHeight: '100vh', flexDirection: 'column', gap: 16 }}>
       <div className="spinner" style={{ width: 48, height: 48 }} />
       <p style={{ color: 'var(--text-muted)', fontSize: 12, letterSpacing: 1.5 }}>LOADING WORKSPACE...</p>
     </div>
   )
-  return user ? children : <Navigate to="/login" replace />
+  return user && !recoveryMode ? children : <Navigate to="/login" replace />
 }
 
 function PublicRoute({ children }) {
-  const { user, loading } = useAuth()
+  const { user, loading, recoveryMode } = useAuth()
   if (loading) return null
-  return user ? <Navigate to="/" replace /> : children
+  return user && !recoveryMode ? <Navigate to="/" replace /> : children
 }
 
 export default function App() {

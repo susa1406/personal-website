@@ -7,6 +7,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [profile, setProfile] = useState(null)
+  const [recoveryMode, setRecoveryMode] = useState(false)
   const fetchedUserRef = useRef(null)
 
   useEffect(() => {
@@ -16,13 +17,17 @@ export function AuthProvider({ children }) {
       setLoading(false)
     })
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null)
+      if (event === 'PASSWORD_RECOVERY') {
+        setRecoveryMode(true)
+      }
       if (session?.user) {
         fetchProfile(session.user.id, false)
       } else {
         fetchedUserRef.current = null
         setProfile(null)
+        setRecoveryMode(false)
       }
     })
 
@@ -76,8 +81,44 @@ export function AuthProvider({ children }) {
   }
 
   async function signOut() {
+    setRecoveryMode(false)
     const { error } = await supabase.auth.signOut()
     if (error) throw error
+  }
+
+  async function requestPasswordReset(email) {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/login`,
+    })
+    if (error) throw error
+  }
+
+  async function resetPasswordWithOtp(email, token, newPassword) {
+    setRecoveryMode(true)
+    const { error: otpError } = await supabase.auth.verifyOtp({
+      email,
+      token,
+      type: 'recovery',
+    })
+    if (otpError) {
+      setRecoveryMode(false)
+      throw otpError
+    }
+
+    const { error: pwdError } = await supabase.auth.updateUser({ password: newPassword })
+    if (pwdError) throw pwdError
+    setRecoveryMode(false)
+  }
+
+  async function completeRecovery(newPassword) {
+    const { error } = await supabase.auth.updateUser({ password: newPassword })
+    if (error) throw error
+    setRecoveryMode(false)
+  }
+
+  async function cancelRecovery() {
+    setRecoveryMode(false)
+    await supabase.auth.signOut()
   }
 
   async function updateProfile(updates) {
@@ -91,7 +132,11 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, signIn, signUp, signOut, updateProfile, fetchProfile }}>
+    <AuthContext.Provider value={{
+      user, profile, loading, recoveryMode,
+      signIn, signUp, signOut, updateProfile, fetchProfile,
+      requestPasswordReset, resetPasswordWithOtp, completeRecovery, cancelRecovery,
+    }}>
       {children}
     </AuthContext.Provider>
   )
