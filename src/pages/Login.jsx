@@ -11,7 +11,6 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [otp, setOtp] = useState('')
-  const [showOtpEntry, setShowOtpEntry] = useState(false)
   const [resendCooldown, setResendCooldown] = useState(0)
   const [showPwd, setShowPwd] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -38,7 +37,6 @@ export default function Login() {
   function switchMode(next) {
     setMode(next)
     setForgotStep('email')
-    setShowOtpEntry(false)
     setError('')
     setNotice('')
     setOtp('')
@@ -97,11 +95,16 @@ export default function Login() {
     try {
       await requestPasswordReset(email.trim())
       setForgotStep('otp')
-      setResendCooldown(30)
-      setNotice('Reset link sent! Open your email and click the "Reset password" link to choose a new password.')
-      toast.success('Reset link sent to your email')
+      setResendCooldown(60)
+      setNotice('Reset email sent! Enter the 8-digit OTP from your email (or click the reset link).')
+      toast.success('Reset OTP sent to your email')
     } catch (err) {
-      setError(err.message || 'Failed to send reset email. Please try again.')
+      const msg = err.message || ''
+      if (msg.toLowerCase().includes('rate limit') || msg.toLowerCase().includes('security purposes')) {
+        setError('Please wait a minute before requesting another reset email.')
+      } else {
+        setError(msg || 'Failed to send reset email. Please try again.')
+      }
     } finally {
       setLoading(false)
     }
@@ -290,7 +293,7 @@ export default function Login() {
                     required
                   />
                   <div className="form-hint">
-                    We&apos;ll send a password reset link to your email address.
+                    We&apos;ll send an 8-digit OTP and reset link to your email address.
                   </div>
                 </div>
 
@@ -298,9 +301,9 @@ export default function Login() {
                   {loading ? (
                     <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }} />
-                      SENDING RESET LINK...
+                      SENDING OTP...
                     </span>
-                  ) : 'SEND RESET LINK'}
+                  ) : 'SEND RESET OTP'}
                 </button>
               </>
             ) : (
@@ -310,81 +313,70 @@ export default function Login() {
                   <button
                     type="button"
                     className="forgot-link"
-                    onClick={() => { setForgotStep('email'); setShowOtpEntry(false); setError(''); setNotice('') }}
+                    onClick={() => { setForgotStep('email'); setError(''); setNotice('') }}
                   >
                     Change
                   </button>
                 </div>
 
-                <div className="auth-resend-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label className="form-label">8-Digit Email OTP</label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={8}
+                    className="form-input otp-input"
+                    placeholder="Enter 8-digit OTP"
+                    value={otp}
+                    onChange={e => setOtp(e.target.value.replace(/[^0-9]/g, ''))}
+                    required
+                  />
+                </div>
+
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label className="form-label">New Password</label>
+                  <div className="password-wrapper">
+                    <input
+                      type={showPwd ? 'text' : 'password'}
+                      className="form-input"
+                      placeholder="Minimum 6 characters"
+                      value={password}
+                      onChange={e => setPassword(e.target.value)}
+                      autoComplete="new-password"
+                      required
+                      style={{ paddingRight: 40 }}
+                    />
+                    <button
+                      type="button"
+                      className="password-toggle"
+                      onClick={() => setShowPwd(v => !v)}
+                      aria-label={showPwd ? 'Hide password' : 'Show password'}
+                    >
+                      {showPwd ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                </div>
+
+                <button type="submit" className="btn btn-primary login-btn" disabled={loading}>
+                  {loading ? (
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }} />
+                      VERIFYING...
+                    </span>
+                  ) : 'VERIFY & RESET PASSWORD'}
+                </button>
+
+                <div className="auth-resend-row">
                   <button
                     type="button"
                     className="forgot-link"
                     disabled={loading || resendCooldown > 0}
                     onClick={() => handleSendResetOtp()}
                   >
-                    {resendCooldown > 0 ? `Resend email in ${resendCooldown}s` : 'Resend email'}
-                  </button>
-                  <button
-                    type="button"
-                    className="forgot-link"
-                    onClick={() => { setShowOtpEntry(v => !v); setError('') }}
-                  >
-                    {showOtpEntry ? 'Hide OTP entry' : 'Have an OTP code?'}
+                    {resendCooldown > 0 ? `Resend OTP in ${resendCooldown}s` : 'Resend OTP'}
                   </button>
                 </div>
-
-                {showOtpEntry && (
-                  <>
-                    <div className="form-group" style={{ margin: 0 }}>
-                      <label className="form-label">Email OTP Code</label>
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        maxLength={8}
-                        className="form-input otp-input"
-                        placeholder="Enter OTP code"
-                        value={otp}
-                        onChange={e => setOtp(e.target.value.replace(/[^0-9]/g, ''))}
-                        required
-                      />
-                    </div>
-
-                    <div className="form-group" style={{ margin: 0 }}>
-                      <label className="form-label">New Password</label>
-                      <div className="password-wrapper">
-                        <input
-                          type={showPwd ? 'text' : 'password'}
-                          className="form-input"
-                          placeholder="Minimum 6 characters"
-                          value={password}
-                          onChange={e => setPassword(e.target.value)}
-                          autoComplete="new-password"
-                          required
-                          style={{ paddingRight: 40 }}
-                        />
-                        <button
-                          type="button"
-                          className="password-toggle"
-                          onClick={() => setShowPwd(v => !v)}
-                          aria-label={showPwd ? 'Hide password' : 'Show password'}
-                        >
-                          {showPwd ? <EyeOff size={16} /> : <Eye size={16} />}
-                        </button>
-                      </div>
-                    </div>
-
-                    <button type="submit" className="btn btn-primary login-btn" disabled={loading}>
-                      {loading ? (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }} />
-                          VERIFYING...
-                        </span>
-                      ) : 'VERIFY & RESET PASSWORD'}
-                    </button>
-                  </>
-                )}
               </>
             )}
           </form>
