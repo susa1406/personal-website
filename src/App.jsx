@@ -27,7 +27,7 @@ function ProtectedRoute({ children }) {
   if (loading) return (
     <div className="flex-center" style={{ minHeight: '100vh', flexDirection: 'column', gap: 16 }}>
       <div className="spinner" style={{ width: 48, height: 48 }} />
-      <p style={{ color: 'var(--text-muted)', fontSize: 12, letterSpacing: 2 }}>INITIALIZING SYSTEM...</p>
+      <p style={{ color: 'var(--text-muted)', fontSize: 12, letterSpacing: 1.5 }}>LOADING WORKSPACE...</p>
     </div>
   )
   return user ? children : <Navigate to="/login" replace />

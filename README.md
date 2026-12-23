@@ -1,7 +1,7 @@
-# JARVIS Personal Tracker
+# FinTrack Pro — Finance & Productivity Suite
 
-A private, JARVIS-inspired personal tracker for college students.
-Track money received, daily expenses, experiences, goals, and notes — all secured with Supabase.
+A modern, multi-user finance and productivity web application (PWA).
+Track income, daily expenses, monthly reports, milestones, goals, and notes — secured with Supabase.
 
 ---
 
@@ -55,10 +55,11 @@ In your Supabase project dashboard:
 | Dashboard | Overview with stat cards, donut expense chart, recent activity |
 | Money | Track money received from parents, family, scholarships |
 | Expenses | Log daily expenses by category with filters |
-| Experiences | Timeline of personal memories and milestones |
+| Experiences | Timeline of key milestones and events |
 | Goals | Financial and non-financial goal tracker with progress |
+| Reports | Monthly income vs spending breakdown & 6-month trends |
 | Notes | Private notes with search and categories |
-| Settings | Profile, password change, data export |
+| Settings | Profile, password change, theme toggle, data export, help center |
 
 ---
 

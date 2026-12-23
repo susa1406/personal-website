@@ -4,12 +4,12 @@ const ThemeContext = createContext()
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('jarvis-theme') || 'dark'
+    return localStorage.getItem('fintrack-theme') || localStorage.getItem('jarvis-theme') || 'dark'
   })
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
-    localStorage.setItem('jarvis-theme', theme)
+    localStorage.setItem('fintrack-theme', theme)
   }, [theme])
 
   function toggleTheme() {

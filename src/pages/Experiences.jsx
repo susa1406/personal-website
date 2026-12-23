@@ -55,7 +55,7 @@ function ExpModal({ initial, onClose, onSave, userId }) {
           <div className="modal-body">
             <div className="form-group">
               <label className="form-label">Title</label>
-              <input className="form-input" type="text" placeholder="Completed ESP32 Project"
+              <input className="form-input" type="text" placeholder="Completed Q3 project milestone"
                 value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} />
               {errors.title && <div className="form-error">{errors.title}</div>}
             </div>
@@ -160,7 +160,7 @@ export default function Experiences() {
     <div>
       <div className="page-header">
         <div className="page-title">Life Experiences</div>
-        <div className="page-subtitle">Your personal memories and milestones</div>
+        <div className="page-subtitle">Log milestones, projects, and key life events</div>
       </div>
 
       <div className="page-actions">
@@ -198,7 +198,7 @@ export default function Experiences() {
         <div className="empty-state">
           <div className="empty-state-icon">📖</div>
           <h3>No experiences recorded yet</h3>
-          <p>Start capturing your personal milestones and memories.</p>
+          <p>Start capturing your key milestones, projects, and events.</p>
           <button className="btn btn-primary" onClick={() => setModal('add')}><Plus size={16} /> Add Experience</button>
         </div>
       ) : (

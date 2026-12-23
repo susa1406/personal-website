@@ -3,7 +3,7 @@ import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import {
   LayoutDashboard, Wallet, Receipt, BookOpen,
-  Target, StickyNote, Settings, Menu, X, Zap, BarChart2
+  Target, StickyNote, Settings, Menu, X, TrendingUp, BarChart2
 } from 'lucide-react'
 import QuickAdd from './QuickAdd'
 import NotificationBell from './NotificationBell'
@@ -47,11 +47,11 @@ export default function Layout() {
       <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div className="sidebar-logo">
           <div className="sidebar-logo-icon">
-            <Zap size={20} color="#fff" />
+            <TrendingUp size={20} color="#fff" />
           </div>
           <div className="sidebar-logo-text">
-            <div className="sidebar-logo-title">JARVIS</div>
-            <div className="sidebar-logo-subtitle">Personal Tracker</div>
+            <div className="sidebar-logo-title">FinTrack Pro</div>
+            <div className="sidebar-logo-subtitle">Finance Suite</div>
           </div>
         </div>
 
@@ -72,8 +72,8 @@ export default function Layout() {
           <div className="status-indicator">
             <div className="status-dot" />
             <div>
-              <div className="status-text">SYSTEM ONLINE</div>
-              <div className="status-subtext">PERSONAL DATABASE CONNECTED</div>
+              <div className="status-text">CLOUD SYNC ACTIVE</div>
+              <div className="status-subtext">ENCRYPTED WORKSPACE CONNECTED</div>
             </div>
           </div>
         </div>
@@ -83,9 +83,9 @@ export default function Layout() {
       <header className="topbar">
         <div className="topbar-logo">
           <div className="sidebar-logo-icon" style={{ width: 30, height: 30 }}>
-            <Zap size={16} color="#fff" />
+            <TrendingUp size={16} color="#fff" />
           </div>
-          <span style={{ fontSize: 14, fontWeight: 700, letterSpacing: 2, color: 'var(--accent-red)' }}>JARVIS</span>
+          <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: 0.4, color: '#f8fafc' }}>FinTrack Pro</span>
         </div>
         <button className="menu-btn" onClick={() => setSidebarOpen(o => !o)} aria-label="Toggle menu">
           {sidebarOpen ? <X size={22} /> : <Menu size={22} />}

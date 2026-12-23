@@ -130,12 +130,12 @@ export default function Dashboard() {
           </div>
 
           <div className="stat-card">
-            <div className="stat-card-icon" style={{ background: 'rgba(220,20,20,0.15)' }}>
-              <Receipt size={20} color="var(--accent-red)" />
+            <div className="stat-card-icon" style={{ background: 'rgba(239,68,68,0.15)' }}>
+              <Receipt size={20} color="var(--error)" />
             </div>
             <div className="stat-card-label">Money Spent</div>
             <div className="stat-card-value">{formatCurrency(stats.totalExpenses)}</div>
-            <div className="stat-card-sub">This month: <span style={{ color: 'var(--accent-red)' }}>{formatCurrency(stats.monthlyExpenses)}</span></div>
+            <div className="stat-card-sub">This month: <span style={{ color: 'var(--error)' }}>{formatCurrency(stats.monthlyExpenses)}</span></div>
           </div>
 
           <div className="stat-card">
@@ -248,7 +248,7 @@ export default function Dashboard() {
               {activity.map((item, i) => {
                 let icon, title, sub, color
                 if (item.type === 'expense') {
-                  icon = <Receipt size={16} />; color = 'rgba(220,20,20,0.2)'
+                  icon = <Receipt size={16} />; color = 'rgba(239,68,68,0.18)'
                   title = `${item.category} expense added`
                   sub = `${formatCurrency(item.amount)} · ${formatDate(item.date)}`
                 } else if (item.type === 'money') {

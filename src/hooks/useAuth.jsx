@@ -50,6 +50,31 @@ export function AuthProvider({ children }) {
     return data
   }
 
+  async function signUp(email, password, name) {
+    const cleanName = (name || '').trim()
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: cleanName ? { data: { name: cleanName } } : undefined,
+    })
+    if (error) throw error
+
+    // Best-effort profile creation when immediate session is active
+    if (data?.session && data?.user) {
+      try {
+        await supabase.from('profiles').upsert({
+          user_id: data.user.id,
+          name: cleanName || email.split('@')[0],
+          email,
+          updated_at: new Date().toISOString(),
+        })
+      } catch {
+        // Non-blocking if profile upsert is deferred until first login
+      }
+    }
+    return data
+  }
+
   async function signOut() {
     const { error } = await supabase.auth.signOut()
     if (error) throw error
@@ -66,7 +91,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, signIn, signOut, updateProfile, fetchProfile }}>
+    <AuthContext.Provider value={{ user, profile, loading, signIn, signUp, signOut, updateProfile, fetchProfile }}>
       {children}
     </AuthContext.Provider>
   )

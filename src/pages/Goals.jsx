@@ -189,7 +189,7 @@ export default function Goals() {
     <div>
       <div className="page-header">
         <div className="page-title">Goals</div>
-        <div className="page-subtitle">Track your personal and financial goals</div>
+        <div className="page-subtitle">Set and track your financial and career goals</div>
       </div>
 
       <div className="page-actions">

@@ -56,7 +56,7 @@ function MoneyForm({ onClose, onDone, userId }) {
         </div>
         <div className="form-group" style={{ marginBottom: 0 }}>
           <label className="form-label">Note (optional)</label>
-          <input className="form-input" type="text" placeholder="Pocket money" value={note} onChange={e => setNote(e.target.value)} />
+          <input className="form-input" type="text" placeholder="Monthly allowance or bonus" value={note} onChange={e => setNote(e.target.value)} />
         </div>
       </div>
       <div className="modal-footer">
@@ -109,7 +109,7 @@ function ExpenseForm({ onClose, onDone, userId }) {
         </div>
         <div className="form-group" style={{ marginBottom: 0 }}>
           <label className="form-label">Note (optional)</label>
-          <input className="form-input" type="text" placeholder="Lunch at canteen" value={note} onChange={e => setNote(e.target.value)} />
+          <input className="form-input" type="text" placeholder="Team lunch or coffee" value={note} onChange={e => setNote(e.target.value)} />
         </div>
       </div>
       <div className="modal-footer">
@@ -145,7 +145,7 @@ function ExperienceForm({ onClose, onDone, userId }) {
       <div className="modal-body">
         <div className="form-group">
           <label className="form-label">Title</label>
-          <input className="form-input" type="text" placeholder="Completed ESP32 project"
+          <input className="form-input" type="text" placeholder="Completed Q3 milestone"
             autoFocus value={title} onChange={e => setTitle(e.target.value)} />
         </div>
         <div className="form-row">

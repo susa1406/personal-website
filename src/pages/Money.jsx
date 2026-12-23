@@ -67,7 +67,7 @@ function MoneyModal({ initial, onClose, onSave, userId }) {
             </div>
             <div className="form-group" style={{ marginBottom: 0 }}>
               <label className="form-label">Note (optional)</label>
-              <input className="form-input" type="text" placeholder="Monthly pocket money"
+              <input className="form-input" type="text" placeholder="Monthly allowance or stipend"
                 value={form.note} onChange={e => setForm(f => ({ ...f, note: e.target.value }))} />
             </div>
           </div>
@@ -143,7 +143,7 @@ export default function Money() {
     <div>
       <div className="page-header">
         <div className="page-title">Money Received</div>
-        <div className="page-subtitle">Track money you receive from family, pocket money, scholarships</div>
+        <div className="page-subtitle">Track income, allowances, scholarships, and incoming funds</div>
       </div>
 
       <div className="summary-cards" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>

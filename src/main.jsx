@@ -20,7 +20,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               style: {
                 background: 'var(--bg-card)',
                 color: 'var(--text-primary)',
-                border: '1px solid rgba(220,20,20,0.3)',
+                border: '1px solid var(--border-color)',
                 borderRadius: '8px',
                 fontSize: '13px',
                 boxShadow: '0 4px 20px rgba(0,0,0,0.4)',

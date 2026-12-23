@@ -11,37 +11,37 @@ import toast from 'react-hot-toast'
 
 const FAQS = [
   {
-    q: 'How do I install JARVIS on my phone or computer?',
+    q: 'How do I install FinTrack Pro on my phone or computer?',
     a: [
       'Android (Chrome / Brave): Tap the browser menu (⋮ at the top right) and select "Add to Home Screen" or "Install App".',
       'Windows / PC: Click the install icon (⊕) on the right side of the browser address bar and click "Install".',
-      'Once installed, JARVIS launches in fullscreen mode with its own custom red lightning icon, just like a native mobile app.'
+      'Once installed, FinTrack Pro launches in fullscreen mode with its own app icon, just like a native desktop or mobile app.'
     ]
   },
   {
     q: 'How does the floating Quick Add (+) button work?',
     a: [
-      'Tap to Open: Opens the fan-out menu to instantly log Money, Expense, Experience, or Note without leaving your current page.',
-      'Hold & Drag: Press and hold the red + button to drag it anywhere across your screen so it never covers what you are reading.',
+      'Tap to Open: Opens the quick action menu to instantly log Money, Expense, Experience, or Note without leaving your current page.',
+      'Hold & Drag: Press and hold the + button to drag it anywhere across your screen so it never covers what you are reading.',
       'Position Memory: The app automatically remembers where you placed the button even after closing or refreshing.'
     ]
   },
   {
     q: 'How do I back up all my data?',
     a: [
-      'Scroll to the Data section in Settings and tap "Export Personal Data".',
+      'Scroll to the Data section in Settings and tap "Export Account Data".',
       'A complete JSON file containing your money records, expenses, goals, notes, and experiences will be safely downloaded to your device.'
     ]
   },
   {
-    q: 'Is my personal and financial data private?',
+    q: 'Is my account and financial data private?',
     a: [
       'Yes, 100% private. Your database is secured with PostgreSQL Row Level Security (RLS).',
-      'Each entry is cryptographically tied to your personal account ID. No other user or outside party has permission to read or modify your data.'
+      'Each entry is tied strictly to your authenticated account ID. No other user or outside party has permission to read or modify your data.'
     ]
   },
   {
-    q: 'Does JARVIS work offline without internet?',
+    q: 'Does FinTrack Pro work offline without internet?',
     a: [
       'Yes, the application shell, pages, and cached dashboard load offline via Progressive Web App (PWA) service workers.',
       'Saving new transactions or synchronizing data with the cloud database requires an active internet connection.'
@@ -128,7 +128,7 @@ export default function Settings() {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `jarvis-data-${new Date().toISOString().split('T')[0]}.json`
+      a.download = `fintrack-pro-data-${new Date().toISOString().split('T')[0]}.json`
       a.click()
       URL.revokeObjectURL(url)
       recordBackupTimestamp()
@@ -167,14 +167,14 @@ export default function Settings() {
                 {(profile?.name || user?.email || 'U')[0].toUpperCase()}
               </div>
               <div>
-                <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{profile?.name || 'Personal Account'}</div>
+                <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{profile?.name || 'Account Holder'}</div>
                 <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{user?.email}</div>
               </div>
             </div>
             <div style={{ width: '100%' }}>
               <div className="form-group" style={{ marginBottom: 12 }}>
                 <label className="form-label">Display Name</label>
-                <input className="form-input" type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Susa Sir" />
+                <input className="form-input" type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Alex Morgan" />
               </div>
               <div className="form-group" style={{ marginBottom: 12 }}>
                 <label className="form-label">Email</label>
@@ -218,7 +218,7 @@ export default function Settings() {
           <div>
             <div className="settings-row-label">Theme</div>
             <div className="settings-row-sub">
-              {isDark ? '🌙 Dark mode — JARVIS classic' : '☀️ Light mode — clean & bright'}
+              {isDark ? '🌙 Dark mode — Slate & Indigo' : '☀️ Light mode — Clean & bright'}
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -248,8 +248,8 @@ export default function Settings() {
         </div>
         <div className="settings-row">
           <div>
-            <div className="settings-row-label">Export Personal Data</div>
-            <div className="settings-row-sub">Download all your data as JSON</div>
+            <div className="settings-row-label">Export Account Data</div>
+            <div className="settings-row-sub">Download all your records as JSON</div>
           </div>
           <button className="btn btn-secondary btn-sm" onClick={handleExport}>
             <Download size={14} /> Export Data
@@ -268,7 +268,7 @@ export default function Settings() {
         {/* Quick Contact Action Buttons */}
         <div className="support-quick-actions">
           <a
-            href="mailto:susaprogramer@gmail.com?subject=JARVIS%20Support%20Request&body=Hi%20Susa%2C%20I%20need%20assistance%20with%20JARVIS%3A%0A%0A"
+            href="mailto:susaprogramer@gmail.com?subject=FinTrack%20Pro%20Support%20Request&body=Hi%20Support%20Team%2C%0A%0AI%20need%20assistance%20with%20FinTrack%20Pro%3A%0A%0A"
             className="support-action-card"
           >
             <div className="support-action-icon" style={{ background: 'rgba(59,130,246,0.15)', color: '#3b82f6' }}>
@@ -276,15 +276,15 @@ export default function Settings() {
             </div>
             <div className="support-action-text">
               <div className="support-action-title">Contact Support</div>
-              <div className="support-action-desc">Email Susa directly</div>
+              <div className="support-action-desc">Email Support Team</div>
             </div>
           </a>
 
           <a
-            href="mailto:susaprogramer@gmail.com?subject=JARVIS%20Bug%20Report&body=Hi%20Susa%2C%20I%20found%20a%20bug%3A%0A%0AProblem%20Description%3A%0A-%20%0ASteps%20to%20Reproduce%3A%0A-%20%0ADevice%20%2F%20Browser%3A%20"
+            href="mailto:susaprogramer@gmail.com?subject=FinTrack%20Pro%20Bug%20Report&body=Hi%20Support%20Team%2C%0A%0AI%20found%20a%20bug%3A%0A%0AProblem%20Description%3A%0A-%20%0ASteps%20to%20Reproduce%3A%0A-%20%0ADevice%20%2F%20Browser%3A%20"
             className="support-action-card"
           >
-            <div className="support-action-icon" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--accent-red)' }}>
+            <div className="support-action-icon" style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--error)' }}>
               <Bug size={18} />
             </div>
             <div className="support-action-text">
@@ -294,7 +294,7 @@ export default function Settings() {
           </a>
 
           <a
-            href="mailto:susaprogramer@gmail.com?subject=JARVIS%20Feature%20Suggestion&body=Hi%20Susa%2C%20I%20have%20a%20suggestion%20for%20a%20new%20feature%3A%0A%0A"
+            href="mailto:susaprogramer@gmail.com?subject=FinTrack%20Pro%20Feature%20Suggestion&body=Hi%20Support%20Team%2C%0A%0AI%20have%20a%20suggestion%20for%20a%20new%20feature%3A%0A%0A"
             className="support-action-card"
           >
             <div className="support-action-icon" style={{ background: 'rgba(212,160,23,0.15)', color: 'var(--accent-gold)' }}>
@@ -346,7 +346,7 @@ export default function Settings() {
               <span className="diagnostics-status-dot" />
               <span>Database Online</span>
             </div>
-            <span className="diagnostics-version">JARVIS v1.4.0 (PWA)</span>
+            <span className="diagnostics-version">FinTrack Pro v2.0 (PWA)</span>
           </div>
           <button
             type="button"

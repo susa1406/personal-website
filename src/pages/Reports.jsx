@@ -358,7 +358,7 @@ export default function Reports() {
                     wrapperStyle={{ fontSize: 12, color: 'var(--text-secondary)', paddingTop: 12 }}
                   />
                   <Bar dataKey="Received" fill="var(--success)" radius={[4, 4, 0, 0]} maxBarSize={36} />
-                  <Bar dataKey="Spent" fill="var(--accent-red)" radius={[4, 4, 0, 0]} maxBarSize={36} />
+                  <Bar dataKey="Spent" fill="var(--error)" radius={[4, 4, 0, 0]} maxBarSize={36} />
                 </BarChart>
               </ResponsiveContainer>
             )}

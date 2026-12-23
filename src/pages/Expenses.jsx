@@ -70,7 +70,7 @@ function ExpenseModal({ initial, onClose, onSave, userId }) {
             </div>
             <div className="form-group" style={{ marginBottom: 0 }}>
               <label className="form-label">Note (optional)</label>
-              <input className="form-input" type="text" placeholder="College travel"
+              <input className="form-input" type="text" placeholder="Daily commute or travel"
                 value={form.note} onChange={e => setForm(f => ({ ...f, note: e.target.value }))} />
             </div>
           </div>
@@ -174,7 +174,7 @@ export default function Expenses() {
       <div className="summary-cards">
         <div className="summary-card">
           <div className="summary-card-label">This Month</div>
-          <div className="summary-card-value" style={{ color: 'var(--accent-red)' }}>{formatCurrency(totals.monthly)}</div>
+          <div className="summary-card-value" style={{ color: 'var(--error)' }}>{formatCurrency(totals.monthly)}</div>
         </div>
         <div className="summary-card">
           <div className="summary-card-label">Today</div>
@@ -245,7 +245,7 @@ export default function Expenses() {
                       {rec.category}
                     </div>
                   </td>
-                  <td style={{ color: 'var(--accent-red)', fontWeight: 600 }}>{formatCurrency(rec.amount)}</td>
+                  <td style={{ color: 'var(--error)', fontWeight: 600 }}>{formatCurrency(rec.amount)}</td>
                   <td style={{ color: 'var(--text-secondary)' }}>{formatDate(rec.date)}</td>
                   <td style={{ color: 'var(--text-muted)', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rec.note || '—'}</td>
                   <td>

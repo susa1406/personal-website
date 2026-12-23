@@ -10,11 +10,11 @@ export default defineConfig({
       includeAssets: ['pwa-192x192.png', 'pwa-512x512.png', 'apple-touch-icon.png'],
 
       manifest: {
-        name: 'JARVIS Personal Tracker',
-        short_name: 'JARVIS',
-        description: 'Your personal JARVIS-inspired tracker for expenses, goals, notes and experiences.',
-        theme_color: '#0a0a0f',
-        background_color: '#0a0a0f',
+        name: 'FinTrack Pro',
+        short_name: 'FinTrack Pro',
+        description: 'Track income, expenses, financial goals, notes, and milestones in one secure workspace.',
+        theme_color: '#0b0f19',
+        background_color: '#0b0f19',
         display: 'standalone',
         orientation: 'portrait-primary',
         scope: '/',
