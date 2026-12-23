@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { moneyService } from '../services/moneyService'
 import { expenseService } from '../services/expenseService'
@@ -10,11 +11,9 @@ import {
 } from '../utils/helpers'
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts'
 import {
-  Wallet, Receipt, Scale, Target, TrendingUp,
-  ShoppingBag, BookOpen, ArrowRight, Sun, Moon, Sunrise
+  Wallet, Receipt, Scale, Target,
+  BookOpen, Sun, Moon, CheckCircle2, Circle, X
 } from 'lucide-react'
-
-const GREETING_ICONS = { 'Good Morning': Sun, 'Good Afternoon': Sun, 'Good Evening': Moon }
 
 function SkeletonCard() {
   return (
@@ -42,11 +41,16 @@ function CustomTooltip({ active, payload }) {
 
 export default function Dashboard() {
   const { user, profile } = useAuth()
+  const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
   const [stats, setStats] = useState({ totalReceived: 0, totalExpenses: 0, monthlyReceived: 0, monthlyExpenses: 0 })
   const [chartData, setChartData] = useState([])
   const [activity, setActivity] = useState([])
   const [activeGoal, setActiveGoal] = useState(null)
+  const onboardingKey = user ? `fintrack-onboarding-dismissed:${user.id}` : 'fintrack-onboarding-dismissed'
+  const [onboardingDismissed, setOnboardingDismissed] = useState(() => {
+    try { return localStorage.getItem(onboardingKey) === 'true' } catch { return false }
+  })
   const greeting = getGreeting()
   const GreetIcon = greeting === 'Good Morning' ? Sun : greeting === 'Good Afternoon' ? Sun : Moon
 
@@ -101,8 +105,25 @@ export default function Dashboard() {
 
   useEffect(() => { fetchDashboard() }, [fetchDashboard])
 
+  useEffect(() => {
+    function handleRefresh() { fetchDashboard() }
+    window.addEventListener('jarvis-data-updated', handleRefresh)
+    return () => window.removeEventListener('jarvis-data-updated', handleRefresh)
+  }, [fetchDashboard])
+
   const balance = stats.totalReceived - stats.totalExpenses
-  const goalPct = activeGoal ? calcGoalProgress(activeGoal.current_amount ?? activeGoal.progress_percentage, activeGoal.target_amount) : 0
+
+  const onboardingSteps = [
+    { done: stats.totalReceived > 0, label: 'Add your starting income or funds', route: '/money' },
+    { done: stats.totalExpenses > 0, label: 'Log your first expense', route: '/expenses' },
+    { done: Boolean(activeGoal), label: 'Set an active financial or personal goal', route: '/goals' },
+  ]
+  const showOnboarding = !loading && !onboardingDismissed && onboardingSteps.some(s => !s.done)
+
+  function dismissOnboarding() {
+    setOnboardingDismissed(true)
+    try { localStorage.setItem(onboardingKey, 'true') } catch {}
+  }
 
   return (
     <div>
@@ -114,6 +135,42 @@ export default function Dashboard() {
         </div>
         <div className="greeting-date">{getCurrentDateFormatted()}</div>
       </div>
+
+      {/* First-Time Onboarding Checklist */}
+      {showOnboarding && (
+        <div className="card onboarding-card">
+          <div className="onboarding-header">
+            <div>
+              <div className="onboarding-title">Welcome to FinTrack Pro</div>
+              <div className="onboarding-sub">Complete these 3 quick steps to set up your workspace</div>
+            </div>
+            <button
+              type="button"
+              className="notif-icon-btn"
+              onClick={dismissOnboarding}
+              title="Dismiss checklist"
+              aria-label="Dismiss checklist"
+            >
+              <X size={15} />
+            </button>
+          </div>
+          <div className="onboarding-steps">
+            {onboardingSteps.map((step, i) => (
+              <button
+                key={i}
+                type="button"
+                className={`onboarding-step ${step.done ? 'done' : ''}`}
+                onClick={() => navigate(step.route)}
+              >
+                {step.done
+                  ? <CheckCircle2 size={17} color="var(--success)" />
+                  : <Circle size={17} color="var(--text-muted)" />}
+                <span>{step.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Stat Cards */}
       <div className="stat-cards-grid">

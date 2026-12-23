@@ -5,7 +5,7 @@ import { moneyService } from '../services/moneyService'
 import { expenseService } from '../services/expenseService'
 import { experienceService } from '../services/experienceService'
 import { noteService } from '../services/noteService'
-import { todayISO, EXPENSE_CATEGORIES, MONEY_SOURCES, EXPERIENCE_CATEGORIES, NOTE_CATEGORIES } from '../utils/helpers'
+import { todayISO, getCurrencySymbol, EXPENSE_CATEGORIES, MONEY_SOURCES, EXPERIENCE_CATEGORIES, NOTE_CATEGORIES } from '../utils/helpers'
 import toast from 'react-hot-toast'
 
 const ACTIONS = [
@@ -38,7 +38,7 @@ function MoneyForm({ onClose, onDone, userId }) {
     <form onSubmit={submit}>
       <div className="modal-body">
         <div className="form-group">
-          <label className="form-label">Amount (₹)</label>
+          <label className="form-label">Amount ({getCurrencySymbol().trim()})</label>
           <input className="form-input" type="number" min="1" step="0.01" placeholder="500"
             autoFocus value={amount} onChange={e => setAmount(e.target.value)} />
         </div>
@@ -91,7 +91,7 @@ function ExpenseForm({ onClose, onDone, userId }) {
     <form onSubmit={submit}>
       <div className="modal-body">
         <div className="form-group">
-          <label className="form-label">Amount (₹)</label>
+          <label className="form-label">Amount ({getCurrencySymbol().trim()})</label>
           <input className="form-input" type="number" min="1" step="0.01" placeholder="150"
             autoFocus value={amount} onChange={e => setAmount(e.target.value)} />
         </div>

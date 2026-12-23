@@ -5,8 +5,9 @@ import {
   PieChart, Pie, Cell, Tooltip, ResponsiveContainer,
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend,
 } from 'recharts'
-import { formatCurrency, formatDate, CATEGORY_COLORS } from '../utils/helpers'
-import { TrendingUp, TrendingDown, Scale, Award, ChevronLeft, ChevronRight } from 'lucide-react'
+import { formatCurrency, formatDate, getCurrencySymbol, CATEGORY_COLORS } from '../utils/helpers'
+import { exportToCSV } from '../utils/exportHelpers'
+import { TrendingUp, TrendingDown, Scale, Award, ChevronLeft, ChevronRight, Download, Printer } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 /* ── helpers ── */
@@ -177,7 +178,19 @@ export default function Reports() {
 
   const balance = totalReceived - totalSpent
   const isProfit = balance >= 0
+  const sym = getCurrencySymbol().trim()
   const monthLabel = new Date(selectedMonth + '-01').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
+
+  function handleExportReportCSV() {
+    const rows = [
+      ['Summary', 'Total Received', totalReceived, ''],
+      ['Summary', 'Total Spent', totalSpent, ''],
+      ['Summary', 'Net Balance', balance, ''],
+      ...categoryData.map(c => ['Category Breakdown', c.name, c.value, `${c.pct}%`]),
+    ]
+    exportToCSV(`fintrack-report-${selectedMonth}.csv`, ['Section', 'Item', 'Amount', 'Share'], rows)
+    toast.success('Monthly report CSV exported!')
+  }
 
   return (
     <div>
@@ -186,26 +199,38 @@ export default function Reports() {
         <div className="page-subtitle">Detailed breakdown of your finances</div>
       </div>
 
-      {/* Month Picker */}
-      <div className="report-month-picker">
-        <button className="btn btn-ghost btn-icon" onClick={() => setSelectedMonth(prevMonth(selectedMonth))}>
-          <ChevronLeft size={18} />
-        </button>
-        <div className="report-month-label">{monthLabel}</div>
-        <button
-          className="btn btn-ghost btn-icon"
-          onClick={() => setSelectedMonth(nextMonth(selectedMonth))}
-          disabled={selectedMonth >= currentYearMonth()}
-        >
-          <ChevronRight size={18} />
-        </button>
-        <input
-          type="month"
-          className="form-input report-month-input"
-          value={selectedMonth}
-          max={currentYearMonth()}
-          onChange={e => setSelectedMonth(e.target.value)}
-        />
+      <div className="page-actions" style={{ marginBottom: 18 }}>
+        {/* Month Picker */}
+        <div className="report-month-picker" style={{ marginBottom: 0 }}>
+          <button className="btn btn-ghost btn-icon" onClick={() => setSelectedMonth(prevMonth(selectedMonth))}>
+            <ChevronLeft size={18} />
+          </button>
+          <div className="report-month-label">{monthLabel}</div>
+          <button
+            className="btn btn-ghost btn-icon"
+            onClick={() => setSelectedMonth(nextMonth(selectedMonth))}
+            disabled={selectedMonth >= currentYearMonth()}
+          >
+            <ChevronRight size={18} />
+          </button>
+          <input
+            type="month"
+            className="form-input report-month-input"
+            value={selectedMonth}
+            max={currentYearMonth()}
+            onChange={e => setSelectedMonth(e.target.value)}
+          />
+        </div>
+        {!loading && (
+          <div className="report-export-actions no-print">
+            <button type="button" className="btn btn-secondary btn-sm" onClick={handleExportReportCSV}>
+              <Download size={14} /> Export CSV
+            </button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => window.print()}>
+              <Printer size={14} /> Print / PDF
+            </button>
+          </div>
+        )}
       </div>
 
       {loading ? (
@@ -350,7 +375,7 @@ export default function Reports() {
                   <YAxis
                     tick={{ fontSize: 11, fill: 'var(--text-muted)' }}
                     axisLine={false} tickLine={false}
-                    tickFormatter={v => v >= 1000 ? `₹${(v / 1000).toFixed(0)}k` : `₹${v}`}
+                    tickFormatter={v => v >= 1000 ? `${sym}${(v / 1000).toFixed(0)}k` : `${sym}${v}`}
                     width={48}
                   />
                   <Tooltip content={<CustomBarTooltip />} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />

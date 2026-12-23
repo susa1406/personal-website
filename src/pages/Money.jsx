@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { moneyService, computeMoneySummary } from '../services/moneyService'
-import { formatCurrency, formatDate, todayISO, MONEY_SOURCES } from '../utils/helpers'
-import { Plus, Edit2, Trash2, X, Wallet } from 'lucide-react'
+import { formatCurrency, formatDate, todayISO, getCurrencySymbol, MONEY_SOURCES } from '../utils/helpers'
+import { exportToCSV } from '../utils/exportHelpers'
+import { Plus, Edit2, Trash2, X, Download } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 function MoneyModal({ initial, onClose, onSave, userId }) {
@@ -49,7 +50,7 @@ function MoneyModal({ initial, onClose, onSave, userId }) {
         <form onSubmit={handleSubmit}>
           <div className="modal-body">
             <div className="form-group">
-              <label className="form-label">Amount (₹)</label>
+              <label className="form-label">Amount ({getCurrencySymbol().trim()})</label>
               <input className="form-input" type="number" min="0.01" step="0.01" placeholder="500"
                 value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} />
               {errors.amount && <div className="form-error">{errors.amount}</div>}
@@ -159,9 +160,27 @@ export default function Money() {
 
       <div className="page-actions">
         <div className="section-title">Money Received History</div>
-        <button className="btn btn-primary" onClick={() => setModal('add')}>
-          <Plus size={16} /> Add Money
-        </button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {records.length > 0 && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                exportToCSV(
+                  `fintrack-income-${todayISO()}.csv`,
+                  ['Date', 'Source', 'Amount', 'Note'],
+                  records.map(r => [r.date, r.source, r.amount, r.note || ''])
+                )
+                toast.success('CSV exported!')
+              }}
+            >
+              <Download size={14} /> Export CSV
+            </button>
+          )}
+          <button className="btn btn-primary" onClick={() => setModal('add')}>
+            <Plus size={16} /> Add Money
+          </button>
+        </div>
       </div>
 
       {loading ? (

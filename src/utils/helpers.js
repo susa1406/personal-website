@@ -1,7 +1,38 @@
-// Format number as Indian Rupees
+const CURRENCY_STORAGE_KEY = 'fintrack-currency'
+
+export const CURRENCIES = {
+  INR: { code: 'INR', symbol: '₹', locale: 'en-IN', label: 'Indian Rupee (₹)' },
+  USD: { code: 'USD', symbol: '$', locale: 'en-US', label: 'US Dollar ($)' },
+  EUR: { code: 'EUR', symbol: '€', locale: 'en-IE', label: 'Euro (€)' },
+  GBP: { code: 'GBP', symbol: '£', locale: 'en-GB', label: 'British Pound (£)' },
+  AED: { code: 'AED', symbol: 'AED ', locale: 'en-AE', label: 'UAE Dirham (AED)' },
+  SGD: { code: 'SGD', symbol: 'S$', locale: 'en-SG', label: 'Singapore Dollar (S$)' },
+}
+
+export function getCurrency() {
+  try {
+    const saved = localStorage.getItem(CURRENCY_STORAGE_KEY)
+    if (saved && CURRENCIES[saved]) return saved
+  } catch {}
+  return 'INR'
+}
+
+export function setStoredCurrency(code) {
+  try {
+    if (CURRENCIES[code]) localStorage.setItem(CURRENCY_STORAGE_KEY, code)
+  } catch {}
+}
+
+export function getCurrencySymbol() {
+  const info = CURRENCIES[getCurrency()] || CURRENCIES.INR
+  return info.symbol
+}
+
+// Format number in active currency
 export function formatCurrency(amount) {
   const num = parseFloat(amount) || 0
-  return `₹${num.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
+  const info = CURRENCIES[getCurrency()] || CURRENCIES.INR
+  return `${info.symbol}${num.toLocaleString(info.locale, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
 }
 
 // Format date as "25 Sep 2026"

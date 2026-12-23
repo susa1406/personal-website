@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { goalService } from '../services/goalService'
-import { formatCurrency, formatDate, todayISO, calcGoalProgress, GOAL_STATUSES } from '../utils/helpers'
+import { formatCurrency, formatDate, todayISO, calcGoalProgress, getCurrencySymbol, GOAL_STATUSES } from '../utils/helpers'
 import { Plus, Edit2, Trash2, X, Target } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -73,14 +73,14 @@ function GoalModal({ initial, onClose, onSave, userId }) {
             </div>
             <div className="form-row">
               <div className="form-group" style={{ margin: 0 }}>
-                <label className="form-label">Target Amount (₹) <span style={{ color: 'var(--text-muted)', textTransform: 'none', fontWeight: 400, fontSize: 10 }}>optional</span></label>
+                <label className="form-label">Target Amount ({getCurrencySymbol().trim()}) <span style={{ color: 'var(--text-muted)', textTransform: 'none', fontWeight: 400, fontSize: 10 }}>optional</span></label>
                 <input className="form-input" type="number" min="0" step="0.01" placeholder="5000"
                   value={form.target_amount} onChange={e => setForm(f => ({ ...f, target_amount: e.target.value }))} />
                 {errors.target_amount && <div className="form-error">{errors.target_amount}</div>}
               </div>
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label">
-                  {hasFinancial ? 'Current Amount (₹)' : 'Progress (%)'}
+                  {hasFinancial ? `Current Amount (${getCurrencySymbol().trim()})` : 'Progress (%)'}
                 </label>
                 {hasFinancial ? (
                   <input className="form-input" type="number" min="0" step="0.01" placeholder="3200"

@@ -2797,3 +2797,155 @@ img { max-width: 100%; }
   }
 }
 
+/* ========================
+   ERROR BOUNDARY & OFFLINE
+   ======================== */
+.error-boundary-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+
+.offline-banner {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-width);
+  right: 0;
+  z-index: 125;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: rgba(245, 158, 11, 0.96);
+  color: #111827;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .offline-banner {
+    left: 0;
+    top: var(--topbar-height);
+  }
+}
+
+/* ========================
+   ONBOARDING CHECKLIST
+   ======================== */
+.onboarding-card {
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  border-color: var(--border-hover);
+}
+
+.onboarding-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.onboarding-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.onboarding-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.onboarding-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.onboarding-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.onboarding-step:hover {
+  border-color: var(--accent-red);
+  background: var(--bg-card-hover);
+}
+
+.onboarding-step.done {
+  opacity: 0.7;
+  text-decoration: line-through;
+}
+
+@media (max-width: 768px) {
+  .onboarding-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ========================
+   REPORT EXPORT & PRINT
+   ======================== */
+.report-export-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media print {
+  .sidebar,
+  .topbar,
+  .sidebar-overlay,
+  .notif-anchor,
+  .qa-fab,
+  .qa-actions,
+  .qa-backdrop,
+  .offline-banner,
+  .no-print,
+  .report-month-picker button,
+  .report-month-input {
+    display: none !important;
+  }
+
+  body,
+  .app-layout,
+  .main-content {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .card,
+  .summary-card {
+    background: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}
+

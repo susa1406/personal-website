@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { useTheme } from '../hooks/useTheme'
+import { useCurrency } from '../hooks/useCurrency'
 import { supabase } from '../lib/supabase'
 import { recordBackupTimestamp } from '../services/notificationService'
 import {
@@ -52,6 +53,7 @@ const FAQS = [
 export default function Settings() {
   const { user, profile, signOut, updateProfile } = useAuth()
   const { theme, toggleTheme } = useTheme()
+  const { currency, setCurrency, currencies } = useCurrency()
   const isDark = theme === 'dark'
   const [name, setName] = useState(profile?.name || '')
   const [savingProfile, setSavingProfile] = useState(false)
@@ -237,6 +239,26 @@ export default function Settings() {
               <span className="theme-icon">🌙</span>
             </div>
           </div>
+        </div>
+        <div className="settings-row">
+          <div>
+            <div className="settings-row-label">Display Currency</div>
+            <div className="settings-row-sub">Currency used across dashboards, tables, and charts</div>
+          </div>
+          <select
+            className="form-select"
+            style={{ width: 200 }}
+            value={currency}
+            onChange={e => {
+              setCurrency(e.target.value)
+              toast.success(`Currency set to ${currencies[e.target.value]?.label || e.target.value}`)
+            }}
+            aria-label="Display Currency"
+          >
+            {Object.values(currencies).map(c => (
+              <option key={c.code} value={c.code}>{c.label}</option>
+            ))}
+          </select>
         </div>
       </div>
 

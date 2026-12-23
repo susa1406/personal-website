@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { expenseService, computeExpenseSummary } from '../services/expenseService'
-import { formatCurrency, formatDate, todayISO, EXPENSE_CATEGORIES, CATEGORY_COLORS } from '../utils/helpers'
-import { Plus, Edit2, Trash2, X, Search } from 'lucide-react'
+import { formatCurrency, formatDate, todayISO, getCurrencySymbol, EXPENSE_CATEGORIES, CATEGORY_COLORS } from '../utils/helpers'
+import { exportToCSV } from '../utils/exportHelpers'
+import { Plus, Edit2, Trash2, X, Download } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 function ExpenseModal({ initial, onClose, onSave, userId }) {
@@ -51,7 +52,7 @@ function ExpenseModal({ initial, onClose, onSave, userId }) {
           <div className="modal-body">
             <div className="form-row">
               <div className="form-group" style={{ margin: 0 }}>
-                <label className="form-label">Amount (₹)</label>
+                <label className="form-label">Amount ({getCurrencySymbol().trim()})</label>
                 <input className="form-input" type="number" min="0.01" step="0.01" placeholder="30"
                   value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} />
                 {errors.amount && <div className="form-error">{errors.amount}</div>}
@@ -210,9 +211,27 @@ export default function Expenses() {
             <button className="btn btn-ghost btn-sm" onClick={() => setFilters(f => ({ ...f, month: '' }))}>Clear</button>
           )}
         </div>
-        <button className="btn btn-primary" onClick={() => setModal('add')}>
-          <Plus size={16} /> Add Expense
-        </button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {records.length > 0 && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                exportToCSV(
+                  `fintrack-expenses-${todayISO()}.csv`,
+                  ['Date', 'Category', 'Amount', 'Note'],
+                  records.map(r => [r.date, r.category, r.amount, r.note || ''])
+                )
+                toast.success('CSV exported!')
+              }}
+            >
+              <Download size={14} /> Export CSV
+            </button>
+          )}
+          <button className="btn btn-primary" onClick={() => setModal('add')}>
+            <Plus size={16} /> Add Expense
+          </button>
+        </div>
       </div>
 
       {loading ? (
