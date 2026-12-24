@@ -28,8 +28,8 @@ function MoneyForm({ onClose, onDone, userId }) {
     if (!amount || parseFloat(amount) <= 0) { toast.error('Enter a valid amount'); return }
     setLoading(true)
     try {
-      await moneyService.add({ user_id: userId, amount: parseFloat(amount), source, date, note })
-      toast.success('Money added! 💰')
+      const res = await moneyService.addWithOffline(userId, { user_id: userId, amount: parseFloat(amount), source, date, note })
+      toast.success(res.offline ? 'Saved offline — will auto-sync! 💰' : 'Money added! 💰')
       onDone()
     } catch { toast.error('Failed to add') } finally { setLoading(false) }
   }
@@ -81,8 +81,8 @@ function ExpenseForm({ onClose, onDone, userId }) {
     if (!amount || parseFloat(amount) <= 0) { toast.error('Enter a valid amount'); return }
     setLoading(true)
     try {
-      await expenseService.add({ user_id: userId, amount: parseFloat(amount), category, date, note })
-      toast.success('Expense logged! 🧾')
+      const res = await expenseService.addWithOffline(userId, { user_id: userId, amount: parseFloat(amount), category, date, note })
+      toast.success(res.offline ? 'Saved offline — will auto-sync! 🧾' : 'Expense logged! 🧾')
       onDone()
     } catch { toast.error('Failed to add') } finally { setLoading(false) }
   }

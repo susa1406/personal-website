@@ -3,6 +3,7 @@ import { useAuth } from '../hooks/useAuth'
 import { moneyService, computeMoneySummary } from '../services/moneyService'
 import { formatCurrency, formatDate, todayISO, getCurrencySymbol, MONEY_SOURCES } from '../utils/helpers'
 import { exportToCSV } from '../utils/exportHelpers'
+import QuickEntryBar from '../components/QuickEntryBar'
 import { Plus, Edit2, Trash2, X, Download } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -29,8 +30,8 @@ function MoneyModal({ initial, onClose, onSave, userId }) {
         await moneyService.update(initial.id, { amount: payload.amount, source: payload.source, date: payload.date, note: payload.note })
         toast.success('Record updated!')
       } else {
-        await moneyService.add(payload)
-        toast.success('Money added!')
+        const res = await moneyService.addWithOffline(userId, payload)
+        toast.success(res.offline ? 'Saved offline — will auto-sync!' : 'Money added!')
       }
       onSave()
     } catch (err) {
@@ -128,9 +129,15 @@ export default function Money() {
 
   useEffect(() => { load() }, [load])
 
+  useEffect(() => {
+    function handleRefresh() { load() }
+    window.addEventListener('jarvis-data-updated', handleRefresh)
+    return () => window.removeEventListener('jarvis-data-updated', handleRefresh)
+  }, [load])
+
   async function handleDelete() {
     try {
-      await moneyService.delete(deleteTarget)
+      await moneyService.delete(deleteTarget, user.id)
       toast.success('Record deleted')
       setDeleteTarget(null)
       load()
@@ -157,6 +164,8 @@ export default function Money() {
           <div className="summary-card-value" style={{ color: 'var(--accent-gold)' }}>{formatCurrency(totals.monthly)}</div>
         </div>
       </div>
+
+      <QuickEntryBar kind="money" userId={user?.id} onLogged={load} />
 
       <div className="page-actions">
         <div className="section-title">Money Received History</div>
@@ -208,16 +217,21 @@ export default function Money() {
               {records.map(rec => (
                 <tr key={rec.id}>
                   <td>
-                    <span className="badge badge-green">{rec.source}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                      <span className="badge badge-green">{rec.source}</span>
+                      {rec._pending && <span className="badge badge-gold" style={{ fontSize: 10, padding: '2px 7px' }}>Pending sync</span>}
+                    </div>
                   </td>
                   <td style={{ color: 'var(--success)', fontWeight: 600 }}>{formatCurrency(rec.amount)}</td>
                   <td style={{ color: 'var(--text-secondary)' }}>{formatDate(rec.date)}</td>
                   <td style={{ color: 'var(--text-muted)', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rec.note || '—'}</td>
                   <td>
                     <div className="flex gap-2">
-                      <button className="btn btn-icon btn-ghost btn-sm" onClick={() => setModal(rec)} title="Edit">
-                        <Edit2 size={14} />
-                      </button>
+                      {!rec._pending && (
+                        <button className="btn btn-icon btn-ghost btn-sm" onClick={() => setModal(rec)} title="Edit">
+                          <Edit2 size={14} />
+                        </button>
+                      )}
                       <button className="btn btn-icon btn-danger btn-sm" onClick={() => setDeleteTarget(rec.id)} title="Delete">
                         <Trash2 size={14} />
                       </button>

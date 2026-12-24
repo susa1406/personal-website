@@ -3,6 +3,7 @@ import { useAuth } from '../hooks/useAuth'
 import { expenseService, computeExpenseSummary } from '../services/expenseService'
 import { formatCurrency, formatDate, todayISO, getCurrencySymbol, EXPENSE_CATEGORIES, CATEGORY_COLORS } from '../utils/helpers'
 import { exportToCSV } from '../utils/exportHelpers'
+import QuickEntryBar from '../components/QuickEntryBar'
 import { Plus, Edit2, Trash2, X, Download } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -30,8 +31,8 @@ function ExpenseModal({ initial, onClose, onSave, userId }) {
         await expenseService.update(initial.id, { amount: payload.amount, category: payload.category, date: payload.date, note: payload.note })
         toast.success('Expense updated!')
       } else {
-        await expenseService.add(payload)
-        toast.success('Expense added!')
+        const res = await expenseService.addWithOffline(userId, payload)
+        toast.success(res.offline ? 'Saved offline — will auto-sync!' : 'Expense added!')
       }
       onSave()
     } catch (err) {
@@ -153,9 +154,15 @@ export default function Expenses() {
 
   useEffect(() => { load() }, [load])
 
+  useEffect(() => {
+    function handleRefresh() { load(true) }
+    window.addEventListener('jarvis-data-updated', handleRefresh)
+    return () => window.removeEventListener('jarvis-data-updated', handleRefresh)
+  }, [load])
+
   async function handleDelete() {
     try {
-      await expenseService.delete(deleteTarget)
+      await expenseService.delete(deleteTarget, user.id)
       toast.success('Expense deleted')
       setDeleteTarget(null)
       load(true)
@@ -186,6 +193,8 @@ export default function Expenses() {
           <div className="summary-card-value">{formatCurrency(totals.total)}</div>
         </div>
       </div>
+
+      <QuickEntryBar kind="expense" userId={user?.id} onLogged={() => load(true)} />
 
       <div className="page-actions">
         <div className="filters-bar" style={{ margin: 0, flex: 1 }}>
@@ -261,7 +270,8 @@ export default function Expenses() {
                   <td>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <div style={{ width: 10, height: 10, borderRadius: 2, background: CATEGORY_COLORS[rec.category] || '#78909c', flexShrink: 0 }} />
-                      {rec.category}
+                      <span>{rec.category}</span>
+                      {rec._pending && <span className="badge badge-gold" style={{ fontSize: 10, padding: '2px 7px' }}>Pending sync</span>}
                     </div>
                   </td>
                   <td style={{ color: 'var(--error)', fontWeight: 600 }}>{formatCurrency(rec.amount)}</td>
@@ -269,9 +279,11 @@ export default function Expenses() {
                   <td style={{ color: 'var(--text-muted)', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rec.note || '—'}</td>
                   <td>
                     <div className="flex gap-2">
-                      <button className="btn btn-icon btn-ghost btn-sm" onClick={() => setModal(rec)} title="Edit">
-                        <Edit2 size={14} />
-                      </button>
+                      {!rec._pending && (
+                        <button className="btn btn-icon btn-ghost btn-sm" onClick={() => setModal(rec)} title="Edit">
+                          <Edit2 size={14} />
+                        </button>
+                      )}
                       <button className="btn btn-icon btn-danger btn-sm" onClick={() => setDeleteTarget(rec.id)} title="Delete">
                         <Trash2 size={14} />
                       </button>
