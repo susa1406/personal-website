@@ -35,16 +35,16 @@ const MONEY_KEYWORDS = [
   { words: ['scholar', 'scholarship', 'grant', 'prize', 'award'], source: 'Scholarship' },
 ]
 
-function inferExpenseCategory(text) {
-  const lower = text.toLowerCase()
+export function inferExpenseCategory(text = '') {
+  const lower = String(text).toLowerCase()
   for (const rule of EXPENSE_KEYWORDS) {
     if (rule.words.some(w => lower.includes(w))) return rule.category
   }
   return 'Other'
 }
 
-function inferMoneySource(text) {
-  const lower = text.toLowerCase()
+export function inferMoneySource(text = '') {
+  const lower = String(text).toLowerCase()
   for (const rule of MONEY_KEYWORDS) {
     if (rule.words.some(w => lower.includes(w))) return rule.source
   }

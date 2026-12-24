@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import {
@@ -7,6 +7,8 @@ import {
 } from 'lucide-react'
 import QuickAdd from './QuickAdd'
 import NotificationBell from './NotificationBell'
+import { syncDueRecurringRules } from '../services/recurringService'
+import toast from 'react-hot-toast'
 
 const NAV_ITEMS = [
   { path: '/',           label: 'Dashboard',   icon: LayoutDashboard },
@@ -21,9 +23,20 @@ const NAV_ITEMS = [
 
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const { profile } = useAuth()
+  const { user } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+
+  useEffect(() => {
+    if (!user?.id) return
+    syncDueRecurringRules(user.id)
+      .then(res => {
+        if (res.totalGenerated > 0) {
+          toast.success(`Auto-logged ${res.totalGenerated} recurring entr${res.totalGenerated === 1 ? 'y' : 'ies'}`)
+        }
+      })
+      .catch(() => {})
+  }, [user?.id])
 
   function navTo(path) {
     navigate(path)

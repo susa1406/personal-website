@@ -4,7 +4,11 @@ import { expenseService, computeExpenseSummary } from '../services/expenseServic
 import { formatCurrency, formatDate, todayISO, getCurrencySymbol, EXPENSE_CATEGORIES, CATEGORY_COLORS } from '../utils/helpers'
 import { exportToCSV } from '../utils/exportHelpers'
 import QuickEntryBar from '../components/QuickEntryBar'
-import { Plus, Edit2, Trash2, X, Download } from 'lucide-react'
+import RecurringRulesModal from '../components/RecurringRulesModal'
+import CsvImportModal from '../components/CsvImportModal'
+import ReconcileModal from '../components/ReconcileModal'
+import { getRulesByKind } from '../services/recurringService'
+import { Plus, Edit2, Trash2, X, Download, Upload, Repeat, Scale } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 function ExpenseModal({ initial, onClose, onSave, userId }) {
@@ -113,10 +117,12 @@ export default function Expenses() {
   const [records, setRecords] = useState([])
   const [loading, setLoading] = useState(true)
   const [modal, setModal] = useState(null)
+  const [toolModal, setToolModal] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [totals, setTotals] = useState({ total: 0, monthly: 0, today: 0 })
   const [filters, setFilters] = useState({ category: 'All', month: '' })
   const hasSummaryRef = useRef(false)
+  const activeRecurringCount = getRulesByKind(user?.id, 'expense').filter(r => r.active).length
 
   const load = useCallback(async (forceSummary = false) => {
     if (!user) return
@@ -221,6 +227,27 @@ export default function Expenses() {
           )}
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setToolModal('recurring')}
+          >
+            <Repeat size={14} /> Recurring{activeRecurringCount > 0 ? ` (${activeRecurringCount})` : ''}
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setToolModal('csv')}
+          >
+            <Upload size={14} /> Import CSV
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setToolModal('reconcile')}
+          >
+            <Scale size={14} /> Reconcile
+          </button>
           {records.length > 0 && (
             <button
               type="button"
@@ -302,6 +329,33 @@ export default function Expenses() {
           onClose={() => setModal(null)}
           onSave={() => { setModal(null); load(true); window.dispatchEvent(new Event('jarvis-data-updated')) }}
           userId={user.id}
+        />
+      )}
+
+      {toolModal === 'recurring' && (
+        <RecurringRulesModal
+          kind="expense"
+          userId={user?.id}
+          onClose={() => setToolModal(null)}
+          onChanged={() => load(true)}
+        />
+      )}
+
+      {toolModal === 'csv' && (
+        <CsvImportModal
+          kind="expense"
+          userId={user?.id}
+          existingRecords={records}
+          onClose={() => setToolModal(null)}
+          onImported={() => { setToolModal(null); load(true) }}
+        />
+      )}
+
+      {toolModal === 'reconcile' && (
+        <ReconcileModal
+          userId={user?.id}
+          onClose={() => setToolModal(null)}
+          onReconciled={() => { setToolModal(null); load(true) }}
         />
       )}
 
